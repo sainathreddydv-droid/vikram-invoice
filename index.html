@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vikram Car Care · Invoices</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <img src="assets/logo.png" alt="Vikram Car Care" class="topbar-logo">
+    <div class="topbar-text">
+      <strong>Invoice Builder</strong>
+      <span>Vikram Auto Care Ltd</span>
+    </div>
+    <button type="button" class="btn ghost small" id="historyBtn">Past invoices</button>
+  </header>
+
+  <!-- ============ FORM ============ -->
+  <main id="formView" class="container">
+    <form id="invoiceForm" novalidate>
+
+      <section class="card">
+        <h2>Invoice</h2>
+        <div class="grid two">
+          <label>Invoice number
+            <input id="invNumber" required>
+          </label>
+          <label>Date
+            <input id="invDate" type="date" required>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Customer</h2>
+        <div class="grid two">
+          <label>Name <em>*</em>
+            <input id="custName" required autocomplete="off" placeholder="e.g. John Smith">
+          </label>
+          <label>Phone number <em>*</em>
+            <input id="custPhone" type="tel" required autocomplete="off" placeholder="07…">
+          </label>
+          <label>Email <span class="opt">optional</span>
+            <input id="custEmail" type="email" autocomplete="off">
+          </label>
+          <label class="span2">Address <span class="opt">optional</span>
+            <textarea id="custAddress" rows="2"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Vehicle</h2>
+        <div class="grid three">
+          <label>Car registration <em>*</em>
+            <input id="carReg" required class="reg" autocomplete="off" placeholder="AB12 CDE">
+          </label>
+          <label>Make &amp; model <span class="opt">optional</span>
+            <input id="carModel" autocomplete="off" placeholder="e.g. Audi A1">
+          </label>
+          <label>Mileage <span class="opt">optional</span>
+            <input id="carMileage" inputmode="numeric" autocomplete="off">
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Repairs &amp; parts</h2>
+        </div>
+        <p class="hint">Tap a quick-add button or type your own. Add as many lines as you need.</p>
+        <div class="chips" id="chips"></div>
+
+        <div class="items-head">
+          <span>Description</span><span>Qty</span><span>Price (£)</span><span>Total</span><span></span>
+        </div>
+        <div id="items"></div>
+        <button type="button" class="btn ghost" id="addItem">+ Add line</button>
+      </section>
+
+      <section class="card">
+        <h2>Payment</h2>
+        <div class="grid three">
+          <label>Deposit already paid (£)
+            <input id="deposit" type="number" min="0" step="0.01" placeholder="0.00">
+          </label>
+          <label>Status
+            <select id="status">
+              <option value="unpaid">Unpaid – payment due</option>
+              <option value="paid">Paid in full</option>
+            </select>
+          </label>
+          <label>Paid by
+            <select id="method">
+              <option value="">—</option>
+              <option>Bank transfer</option>
+              <option>Card</option>
+              <option>Cash</option>
+            </select>
+          </label>
+          <label class="span3">Warranty <span class="opt">optional</span>
+            <input id="warranty" list="warrantyOptions" autocomplete="off" placeholder="e.g. 30 days warranty on the alternator">
+            <datalist id="warrantyOptions">
+              <option value="30 days warranty on parts fitted. Please keep this invoice as proof.">
+              <option value="3 months warranty on parts fitted. Please keep this invoice as proof.">
+              <option value="12 months warranty on parts fitted. Please keep this invoice as proof.">
+            </datalist>
+          </label>
+          <label class="span3">Notes for the customer <span class="opt">optional</span>
+            <textarea id="notes" rows="2" placeholder="e.g. Rear brake discs will need replacing soon."></textarea>
+          </label>
+        </div>
+
+        <div class="totals-box">
+          <div><span>Subtotal</span><b id="tSub">£0.00</b></div>
+          <div><span>Deposit paid</span><b id="tDep">−£0.00</b></div>
+          <div class="big"><span>Balance due</span><b id="tDue">£0.00</b></div>
+        </div>
+      </section>
+
+      <p class="error" id="formError" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="clearBtn">Clear form</button>
+        <button type="submit" class="btn primary">Get invoice</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- ============ INVOICE PREVIEW ============ -->
+  <section id="previewView" class="container" hidden>
+    <div class="preview-actions">
+      <button type="button" class="btn ghost" id="editBtn">← Edit</button>
+      <button type="button" class="btn primary" id="pdfBtn">Download PDF</button>
+      <button type="button" class="btn ghost" id="printBtn">Print</button>
+      <button type="button" class="btn ghost" id="shareBtn" hidden>Share</button>
+      <button type="button" class="btn ghost" id="newBtn">New invoice</button>
+    </div>
+    <div class="paper-wrap" id="paperWrap">
+      <div class="paper" id="paper"></div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <dialog id="historyDlg">
+    <div class="dlg-head">
+      <h2>Past invoices</h2>
+      <button type="button" class="btn ghost small" id="closeHistory">Close</button>
+    </div>
+    <p class="hint">Saved on this device only.</p>
+    <ul id="historyList"></ul>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
